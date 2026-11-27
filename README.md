@@ -2,7 +2,7 @@
 
 Proofs, counterexamples and corrections for published claims in quantum information. Every result comes with a written argument and with scripts that reproduce each number and check each algebraic step.
 
-Curated by Martina Lee. These are unrefereed notes, not peer-reviewed papers.
+Curated by Martina Zhe Ying Lee. These are unrefereed notes, not peer-reviewed papers.
 
 ## Results
 
@@ -54,7 +54,7 @@ Search and computations were AI-assisted. I checked every result myself, and so 
 See [CITATION.cff](CITATION.cff), or cite the result folder directly, for example:
 
 ```
-M. Lee, "Separable bound of the precession protocol for spins {1, K/2}",
+M. Z. Y. Lee, "Separable bound of the precession protocol for spins {1, K/2}",
 quantum-conjectures (2026), https://github.com/Iamsohungrynow/quantum-conjectures/tree/main/results/precession-spin-one-separable-bound
 ```
 
