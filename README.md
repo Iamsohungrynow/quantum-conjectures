@@ -41,7 +41,7 @@ Python 3.12 is used in CI.
 
 ```
 pip install -r requirements.txt
-python scripts/verify.py           # every check, about 12 minutes
+python scripts/verify.py           # every check, about 15 minutes
 python scripts/verify.py --quick   # skips the long parameter scans, under a minute
 ```
 
