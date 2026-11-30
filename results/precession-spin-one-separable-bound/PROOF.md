@@ -42,7 +42,7 @@ For example, the $(0, h)$–$(0, -h)$ entry is $\tfrac{sc}2\big[-\tfrac{h}{h+1} 
 
 `cg_derivation.py` checks every entry symbolically for general $K$, and exactly with sympy's CG coefficients for $K = 5, \dots, 41$. `check_entries.py` compares the table with the full $Q_K$, built numerically from scratch, for every odd $K \le 101$. The worst relative deviation is $1.8 \times 10^{-14}$.
 
-The six $m_2$ values $\pm h, \pm(h-1), \pm(h-2)$ are distinct only when $h - 2 > 0$, that is $K \ge 5$. At $K = 3$ they collide and the table no longer applies (§6).
+The six $m_2$ values $\pm h, \pm(h-1), \pm(h-2)$ are distinct only when $h - 2 > 0$, that is $K \ge 5$. At $K = 3$ the table still gives $Q_3$ exactly (`k3_exact.py` checks this), but the $m_2$ values collide, so the reduction of §3 fails there (§6).
 
 ## 3. Reduction to a 3×3 matrix
 
@@ -103,10 +103,105 @@ With §4, Conjecture 2 holds for every odd $K \ge 5$.
 
 ## 6. K = 3
 
-At $K = 3$, $h - 2 = -\tfrac12 = -(h - 1)$, so the vectors $p$ and $n$ of §3 overlap and the reduction does not apply. Numerically:
+At $K = 3$, $h - 2 = -\tfrac12 = -(h - 1)$, so the vectors $p$ and $n$ of §3 overlap and the reduction does not apply. The value is
 
-- the product state $|1, 0\rangle \otimes (|\tfrac32, \tfrac32\rangle + e^{i\varphi} |\tfrac32, -\tfrac32\rangle)/\sqrt2$ scores $0.625$, the value Eq. (32) would give;
-- a seesaw finds a product state scoring $0.660351397912$ (`k5_check.py`);
-- the authors' SDP upper bound is $0.6603513978987706$ ([`data/SDP-K3.csv`](https://github.com/not-fred/arXiv-2311.00806/blob/main/data/SDP-K3.csv)).
+$$P_{\mathrm{sep}}(\{1, \tfrac32\}) = P^* = 0.66035139791238450671677190813811648356228412770971\ldots,$$
 
-So $P_{\mathrm{sep}}(\{1, 3/2\}) \approx 0.6603513979$, with the lower and upper bounds agreeing to about $10^{-10}$. This makes $K = 3$ a real exception to Eq. (32), but the value is not $1/2$. This part is numerical, with no closed form.
+the largest real root of the irreducible polynomial
+
+$$m(P) = 110633156608\,P^6 - 341404680192\,P^5 + 435303690240\,P^4 - 293513768960\,P^3 + 110378414976\,P^2 - 21949641120\,P + 1803185191 .$$
+
+Eq. (32) would give $0.625$. Of the value above:
+
+- the lower bound $P_{\mathrm{sep}} \ge P^*$ is proved (§6.1–6.3);
+- the upper bound is proved up to $1.2 \times 10^{-12}$ (§6.5);
+- exact equality is numerical (§6.6).
+
+### 6.1 $Q_3$ exactly
+
+For $1 \otimes \tfrac32$ the total spin is $J \in \{\tfrac12, \tfrac32, \tfrac52\}$, so $J_x$ has the eigenvalues $\pm\tfrac12, \pm\tfrac32, \pm\tfrac52$ and none at zero. Hence $\mathrm{pos}(J_k) = \tfrac12(1 + \mathrm{sgn}\,J_k)$. On those six points, $\mathrm{sgn}$ agrees with the odd polynomial
+
+$$\mathrm{sgn}(J_x) = \tfrac1{10} J_x^5 - \tfrac{11}{12} J_x^3 + \tfrac{1067}{480} J_x .$$
+
+Since $J_k = e^{-i\varphi_k J_z} J_x e^{i\varphi_k J_z}$ with $\varphi_k = 2\pi k/3$, the $(M, M')$ entry of $\mathrm{sgn}(J_k)$ carries the phase $e^{-i(M - M')\varphi_k}$, where $M = m_1 + m_2$. Averaging over $k$ keeps exactly the entries with $M - M' \equiv 0 \pmod 3$. An odd polynomial in $J_x$ only connects $M$ and $M'$ that differ by an odd integer, and $|M - M'| \le 5$. So only $M - M' = \pm 3$ survives:
+
+$$Q_3 = \tfrac12 + \tfrac12\,\big[\mathrm{sgn}(J_x)\big]_{M - M' = \pm 3}.$$
+
+Its ten independent nonzero entries are the table of §2 at $K = 3$, in units of $sc/(2(K+1)) = -\tfrac1{16}$, with $\gamma = \sqrt6$, $\delta = \sqrt3$ and $\beta = 2$.
+
+### 6.2 A two-angle family
+
+Order the bases as $m_1 = 1, 0, -1$ and $m_2 = \tfrac32, \tfrac12, -\tfrac12, -\tfrac32$, and take the real product states
+
+$$|a\rangle = x\,(|1\rangle + |{-1}\rangle) + z\,|0\rangle, \qquad |b\rangle = c\,(|\tfrac32\rangle + |{-\tfrac32}\rangle) - d\,(|\tfrac12\rangle + |{-\tfrac12}\rangle),$$
+
+with $2x^2 + z^2 = 1$ and $2c^2 + 2d^2 = 1$. Write $u = (\sqrt2\,x, z)$, a unit vector, and $(\sqrt2\,c, \sqrt2\,d) = (\cos\theta, \sin\theta)$. Then, as a sympy identity,
+
+$$\langle a, b | Q_3 | a, b \rangle = \frac12 + \frac1{32}\, u^{\mathsf T} A(\theta)\, u, \qquad A(\theta) = \begin{pmatrix} -\tfrac12 - \tfrac32\cos 2\theta + \sqrt3 \sin 2\theta & 2\sqrt3 \sin 2\theta \\ 2\sqrt3 \sin 2\theta & 2(1 + \cos 2\theta) \end{pmatrix}.$$
+
+Maximizing over $u$, the best value in the family is $\tfrac12 + \Lambda/32$ with $\Lambda = \max_\theta \lambda_{\max}(A(\theta))$. The state of §1 is $\theta = 0$, $u = (0, 1)$, which gives $\lambda = 4$ and the value $0.625$.
+
+### 6.3 Elimination
+
+The discriminant $(A_{11} - A_{22})^2 + 4A_{12}^2$ can vanish only where $\sin 2\theta = 0$. There $A_{11} - A_{22}$ equals $-6$ (at $\cos 2\theta = 1$) or $1$ (at $\cos 2\theta = -1$), so it never vanishes. Hence $\lambda_{\max}(A(\theta))$ is a simple eigenvalue and smooth in $\theta$, and its maximum is reached at a critical point. At a critical point, both $\det(A(\theta) - \lambda) = 0$ and $\partial_\theta \det(A(\theta) - \lambda) = 0$ at fixed $\lambda$.
+
+Put $p = \cos 2\theta$, $q = \sin 2\theta$ and $s = \sqrt3$. A lex Gröbner basis of
+
+$$\{\det(A - \lambda),\ q\,\partial_p \det(A - \lambda) - p\,\partial_q \det(A - \lambda),\ p^2 + q^2 - 1,\ s^2 - 3\}$$
+
+has exactly one element in $\lambda$ alone. It is proportional to $\lambda(\lambda - 4)\,S(\lambda)$, where
+
+$$S(\lambda) = 26377\lambda^6 - 72519\lambda^5 - 813885\lambda^4 + 1287520\lambda^3 + 6507744\lambda^2 + 372480\lambda - 6473984 .$$
+
+$S$ is irreducible over $\mathbb Q$ and has six real roots. The two largest are $4.2867\ldots$ and $\lambda^* = 5.13124473319630421493670106\ldots$
+
+At the rational point $(\cos\theta, \sin\theta) = (\tfrac35, \tfrac45)$, $\lambda_{\max} = 4.8377\ldots$, which is above $4.2867$. So $\Lambda = \lambda^*$, and the best value in the family is
+
+$$P^* = \frac12 + \frac{\lambda^*}{32}.$$
+
+Substituting $\lambda = 32P - 16$ into $S$ and dividing by $256$ gives $m(P)$. Since every state in the family is a product state, this proves $P_{\mathrm{sep}} \ge P^*$.
+
+The maximizer has
+
+$$x = 0.45257497987999495616\ldots, \quad z = 0.76834352679855663714\ldots, \quad c = 0.53297867849265024146\ldots, \quad d = 0.46468669904810936705\ldots$$
+
+So $|a_0|^2 = z^2 = 0.5904$, far from the state $|1, 0\rangle$ that is optimal for $K \ge 5$.
+
+### 6.4 No expression in radicals
+
+The Galois group of $S$ is $S_6$. sympy's `galois_group` gives this, and `k3_exact.py` also checks it directly:
+
+- $S$ is irreducible, so the group is transitive.
+- Modulo 7, which divides neither the discriminant nor the leading coefficient, $S$ factors into degrees $(5, 1)$. By Dedekind's theorem the group contains a 5-cycle. The stabilizer of a point is then transitive on the other five points, so the group is 2-transitive and hence primitive.
+- Modulo 109, the factor degrees are $(2, 1, 1, 1, 1)$, so the group contains a transposition.
+- By Jordan's theorem, a primitive group that contains a transposition is the full symmetric group.
+
+$S_6$ is not solvable, so $\lambda^*$ and $P^*$ cannot be written with radicals. The minimal polynomial $m(P)$ is the closed form. Its leading coefficient is $26377 \cdot 2^{22}$.
+
+### 6.5 Upper bound
+
+For any $R \succeq 0$ and any product state, $\langle a, b | R^{T_B} | a, b\rangle = \langle a, \bar b | R | a, \bar b\rangle \ge 0$. Therefore $P_{\mathrm{sep}} \le \lambda_{\max}(Q_3 + R^{T_B})$.
+
+`k3_global.py` turns this into a certified bound:
+
+1. It optimizes $R = LL^{\mathsf T}$ numerically.
+2. It rounds $L$ to rationals, so $R \succeq 0$ holds exactly.
+3. It replaces $Q_3$ by a rational $Q_r$, with $\sqrt3$ and $\sqrt6$ truncated to 30 decimals. This costs at most $1.2 \times 10^{-29}$ in spectral norm.
+4. An exact rational $LDL^{\mathsf T}$ factorization shows that $\lambda' I - Q_r - R^{T_B}$ is positive definite for a rational $\lambda'$ just above $P^*$.
+
+Together,
+
+$$P^* \le P_{\mathrm{sep}}(\{1, \tfrac32\}) \le P^* + 1.2 \times 10^{-12}.$$
+
+### 6.6 Equality (numerical)
+
+The evidence that $P_{\mathrm{sep}} = P^*$ exactly:
+
+- **Random starts.** 20000 random complex starts of the unrestricted seesaw ($a \in \mathbb C^3$, $b \in \mathbb C^4$) all end within $10^{-9}$ of $P^*$. The best is $P^* + 8 \times 10^{-16}$, which is double-precision rounding. No other local maximum appeared.
+- **High precision.** Refined at 120 digits, the unrestricted seesaw agrees with $P^*$ to 115 digits. Its maximizer is the real state of §6.3 up to phases and the rotation by $2\pi/3$ about $z$, which is a symmetry of $Q_3$.
+- **Local maximum.** At that state, both factors are top eigenvectors of their reduced operators, with gaps $0.218$ and $0.105$. On the product-state manifold with the two global phases removed (10 directions), the Hessian has eigenvalues in $[-0.907, -0.157]$, so the state is a strict local maximum.
+- **Witness.** The bound of §6.5 can be pushed to $P^* + 10^{-12}$, and then $Q_3 + R^{T_B}$ has a threefold top eigenvalue, one for each of the three rotated maximizers.
+- **Cross-check, not used in the proof.** PSLQ (`mpmath.findpoly`) on 100 digits of either numerical maximum returns $m(P)$. It finds no relation of lower degree with coefficients up to $10^{12}$.
+- **The authors' data** ([`data/`](https://github.com/not-fred/arXiv-2311.00806/tree/main/data), row `3,4,3`). The SPI lower bound $0.6603513979123761$ is $8.4 \times 10^{-15}$ below $P^*$. The SDP value $0.6603513978987706$ is $1.4 \times 10^{-11}$ below $P^*$, which is within solver tolerance.
+
+What would make equality a theorem is an exact dual certificate over $\mathbb Q(\lambda^*)$: an $R \succeq 0$ with $\lambda^* I - Q_3 - R^{T_B} \succeq 0$. By complementary slackness, for each of the three maximizers $(a, b)$, $R$ must vanish on $a \otimes \bar b$, and $\lambda^* I - Q_3 - R^{T_B}$ must vanish on $a \otimes b$. These are linear conditions over $\mathbb Q(\lambda^*)$. This has not been attempted.
